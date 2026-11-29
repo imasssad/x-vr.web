@@ -198,6 +198,14 @@ work ahead',
 			'submit' => 'Send request',
 			'sending' => 'Sending…',
 		),
+		'marketing' => array(
+			'ga4' => '',
+			'gtm' => '',
+			'adsId' => '',
+			'adsLabel' => '',
+			'verifyGoogle' => '',
+			'verifyBing' => '',
+		),
 	);
 	return $d;
 }

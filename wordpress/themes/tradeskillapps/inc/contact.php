@@ -150,7 +150,9 @@ add_action('rest_api_init', 'tsa_register_contact_route');
 function tsa_contact_post() {
 	$result = tsa_contact_handle(wp_unslash($_POST));
 	$back = wp_get_referer() ? wp_get_referer() : home_url('/');
-	wp_safe_redirect(add_query_arg('tsa_sent', $result['ok'] ? '1' : '0', $back) . '#contact');
+	// back to the form, which is #request - it was #contact, a section
+	// that no longer exists, so the page jumped nowhere after sending
+	wp_safe_redirect(add_query_arg('tsa_sent', $result['ok'] ? '1' : '0', $back) . '#request');
 	exit;
 }
 add_action('admin_post_nopriv_tsa_contact', 'tsa_contact_post');

@@ -32,6 +32,7 @@ function tsa_customizer_sections() {
 		'licensing'     => __('Annual licensing', 'tradeskillapps'),
 		'partners'      => __('For partners', 'tradeskillapps'),
 		'request'       => __('Request form', 'tradeskillapps'),
+		'marketing'     => __('Marketing and tracking', 'tradeskillapps'),
 		'footer'        => __('Footer', 'tradeskillapps'),
 	);
 }

@@ -364,11 +364,24 @@ def main():
     data["licensing"]["site"]["cta"]["href"] = "#request"
     data["partners"]["cta"]["href"] = "#request"
 
+    # For whoever runs the marketing. IDs only - the theme validates each
+    # against the shape Google issues and ignores anything else, so the
+    # box cannot be used to put script on the site.
+    data["marketing"] = {
+        "ga4": "",
+        "gtm": "",
+        "adsId": "",
+        "adsLabel": "",
+        "verifyGoogle": "",
+        "verifyBing": "",
+    }
+
     data["footer"] = {"tagline": "Philadelphia Technician Training Institute"}
 
     # Only what the page uses.
     KEEP = ("site", "nav", "navCta", "hero", "multiplayer", "knowledge",
-            "tradesSection", "trades", "licensing", "partners", "request", "footer")
+            "tradesSection", "trades", "licensing", "partners", "request",
+            "marketing", "footer")
     data = {k: v for k, v in data.items() if k in KEEP}
 
     OUT.write_text("""<?php

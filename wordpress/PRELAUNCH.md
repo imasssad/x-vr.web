@@ -61,3 +61,38 @@ Once the setting above is on, the fastest way to clear anything already
 listed is Google Search Console → Removals → Temporary removals. Without
 a verified Search Console property there is nothing to do but wait for
 the recrawl.
+
+
+## 5. For whoever runs the marketing
+
+Appearance → Customize → **Marketing and tracking** takes IDs, nothing
+else:
+
+| Field | Looks like | What it does |
+|---|---|---|
+| GA4 measurement ID | `G-XXXXXXXXXX` | Loads Google Analytics 4 |
+| Tag Manager ID | `GTM-XXXXXXX` | Loads a GTM container instead, if they prefer managing tags there |
+| Google Ads conversion ID | `AW-123456789` | Loads the Ads tag |
+| Ads conversion label | from the Ads conversion action | Needed with the ID, or nothing is reported |
+| Search Console token | the string from the HTML-tag method | Verifies the property |
+| Bing token | the string Bing gives | Verifies the property |
+
+Only IDs are accepted. Each is checked against the shape Google issues
+and anything else is ignored, so the box cannot be used to put script on
+the site — worth knowing, because a settings field that takes arbitrary
+JavaScript is a way in for anyone who reaches wp-admin.
+
+**The conversion is a sent request.** When someone submits the form the
+page it returns to pushes `generate_lead` into the dataLayer, fires the
+GA4 event, and fires the Ads conversion when the ID and label are both
+set. That is the signal Google Ads optimises against, so it matters that
+it is wired before any spend starts.
+
+Two things this does not do, deliberately:
+
+- **No consent banner.** Loading Google tags sets cookies. For US
+  traffic that is usually accepted practice; if the site ever targets
+  the EU or UK, it needs consent before these tags load.
+- **No tags are loaded while the site is hidden from search** — the
+  setting in section 1 does not block them, so if testing traffic should
+  stay out of the reporting, add the IDs at launch rather than now.
