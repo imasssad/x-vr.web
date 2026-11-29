@@ -337,11 +337,38 @@ def main():
     }
 
     data["site"]["logoAlt"] = ("XVR Trades \u2014 Skilled Labor Trades to Apprenticeships")
+    # Where a request lands. The reference page's two buttons point at
+    # xvrtradeskills.com, which is now this site, so they reloaded the
+    # home page; they point here instead.
+    data["request"] = {
+        "eyebrow": "Request information",
+        "headline": "Tell us what you need.",
+        "lede": "Pricing for a school or program, a walkthrough of the curriculum, or a "
+                "conversation about bringing XVR to your learners. Tell us which and we "
+                "will come back to you.",
+        "nameLabel": "Your name",
+        "emailLabel": "Email",
+        "orgLabel": "School, college or organisation",
+        "aboutLabel": "What is this about?",
+        "aboutOptions": [
+            "School or site pricing",
+            "Individual licence",
+            "Curriculum and standards",
+            "Partnership or workforce program",
+            "Something else",
+        ],
+        "messageLabel": "What would you like to know?",
+        "submit": "Send request",
+        "sending": "Sending\u2026",
+    }
+    data["licensing"]["site"]["cta"]["href"] = "#request"
+    data["partners"]["cta"]["href"] = "#request"
+
     data["footer"] = {"tagline": "Philadelphia Technician Training Institute"}
 
     # Only what the page uses.
     KEEP = ("site", "nav", "navCta", "hero", "multiplayer", "knowledge",
-            "tradesSection", "trades", "licensing", "partners", "footer")
+            "tradesSection", "trades", "licensing", "partners", "request", "footer")
     data = {k: v for k, v in data.items() if k in KEEP}
 
     OUT.write_text("""<?php

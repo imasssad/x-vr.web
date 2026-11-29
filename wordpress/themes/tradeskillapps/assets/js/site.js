@@ -57,3 +57,26 @@
 		});
 	});
 })();
+
+/**
+ * The request form.
+ *
+ * It posts normally without any of this - admin-post.php handles it and
+ * redirects back with a message - so the script only smooths the edges:
+ * it disables the button so a slow connection cannot send twice, and
+ * says what is happening while it does.
+ */
+(function () {
+	'use strict';
+	document.addEventListener('submit', function (e) {
+		var form = e.target;
+		if (!form.classList || !form.classList.contains('requestform')) return;
+		var btn = form.querySelector('button[type=submit]');
+		if (!btn || btn.disabled) return;
+		var sending = btn.getAttribute('data-sending');
+		// let the browser's own required-field checks run first
+		if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
+		btn.disabled = true;
+		if (sending) btn.textContent = sending;
+	});
+})();

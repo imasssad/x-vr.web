@@ -107,6 +107,8 @@ function tsa_elementor_sections() {
 			array('eyebrow','headline','lede'), array(), ''),
 		'partners'    => array('For partners', 'eicon-handshake', 'partners',
 			array('eyebrow','headline','body'), array(), ''),
+		'request'     => array('Request information (form)', 'eicon-mail', 'request',
+			array('eyebrow','headline','lede'), array(), 'Enquiries'),
 	);
 }
 

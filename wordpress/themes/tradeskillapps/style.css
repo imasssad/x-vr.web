@@ -3,7 +3,7 @@ Theme Name: XVR Trade Skills
 Theme URI: https://tradeskillapps.com
 Author: XVR Trade Skills
 Description: The XVR Skilled Trades page as a WordPress theme. Section for section, word for word, the same as xvr-skilled-trades.shermanmcleod.chatgpt.site - the stylesheet below is that site's own, unchanged. Every heading, paragraph, picture and film is editable from Appearance > Customize, and the four trades are editable as posts.
-Version: 3.2.1
+Version: 3.3.0
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -183,4 +183,43 @@ img,video{max-width:100%}
    box the height instead of letting the video overflow */
 @media(max-height:620px){
   .filmbox video{aspect-ratio:auto;max-height:66vh}
+}
+
+/* ---- the request form -------------------------------------------------
+   Built from the reference page's own vocabulary - .wrap, .split,
+   .eyebrow, .button - so it reads as part of the design. */
+
+.request{padding-block:clamp(3.5rem,8vw,7rem);background:#e8eeed}
+.request h2{margin-bottom:1.1rem}
+.request p{font-size:1.07rem}
+
+.requestform{display:grid;gap:.9rem;align-content:start}
+.requestform__row{display:grid;gap:.35rem;margin:0}
+.requestform label{font-size:.95rem;font-weight:700}
+.requestform input,
+.requestform select,
+.requestform textarea{
+  font:inherit;color:inherit;width:100%;
+  padding:.7rem .85rem;
+  background:white;
+  border:1px solid #c9ccc5;border-radius:.25rem;
+}
+.requestform textarea{resize:vertical;min-height:7rem}
+.requestform input:focus-visible,
+.requestform select:focus-visible,
+.requestform textarea:focus-visible{outline:3px solid #d17417;outline-offset:2px}
+.requestform__send{margin:.4rem 0 0}
+.requestform__send .button{width:100%;cursor:pointer;border:0}
+.requestform__note:empty{display:none}
+.requestform__note{
+  margin:0;padding:.75rem .9rem;
+  background:white;border-left:4px solid #d7872c;border-radius:.25rem;
+  font-size:1rem;
+}
+/* the honeypot: off-screen rather than display:none, which some robots
+   notice and skip */
+.requestform__trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+@media(min-width:701px){
+  .requestform__send .button{width:auto;justify-self:start}
 }

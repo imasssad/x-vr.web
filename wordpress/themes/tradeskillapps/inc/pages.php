@@ -9,5 +9,5 @@
 defined('ABSPATH') || exit;
 
 function tsa_front_sections() {
-	return array('hero', 'multiplayer', 'knowledge', 'trades', 'licensing', 'partners');
+	return array('hero', 'multiplayer', 'knowledge', 'trades', 'licensing', 'partners', 'request');
 }

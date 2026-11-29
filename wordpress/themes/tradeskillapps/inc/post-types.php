@@ -26,6 +26,21 @@ function tsa_register_post_types() {
 		'supports'  => array('title', 'thumbnail', 'page-attributes'),
 	)));
 
+	// Enquiries. Stored so a request is never lost to a mail server
+	// having a bad day; not public, not searchable, read in wp-admin.
+	register_post_type('tsa_msg', array(
+		'labels'          => tsa_labels(__('Enquiry', 'tradeskillapps'), __('Enquiries', 'tradeskillapps')),
+		'public'          => false,
+		'show_ui'         => true,
+		'show_in_menu'    => true,
+		'menu_icon'       => 'dashicons-email-alt',
+		'menu_position'   => 27,
+		'supports'        => array('title', 'editor'),
+		'capability_type' => 'post',
+		'capabilities'    => array('create_posts' => 'do_not_allow'),
+		'map_meta_cap'    => true,
+	));
+
 
 
 
