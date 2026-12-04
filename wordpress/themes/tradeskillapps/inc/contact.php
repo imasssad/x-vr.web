@@ -45,14 +45,35 @@ function tsa_contact_throttled() {
 }
 
 /** Keep a copy where the owner can see it, whatever the mailbox does. */
-function tsa_store_enquiry($name, $email, $message) {
+function tsa_store_enquiry($name, $email, $message, $organisation = '', $about = '') {
+	// The whole enquiry goes in the body as well as in meta, so it reads
+	// as a complete message in the admin list without clicking into the
+	// fields, and so nothing is lost if the meta is ever missed.
+	$body = '';
+	if ($organisation !== '') {
+		$body .= sprintf(__('Organisation: %s', 'tradeskillapps'), $organisation) . "\n";
+	}
+	if ($about !== '') {
+		$body .= sprintf(__('About: %s', 'tradeskillapps'), $about) . "\n";
+	}
+	if ($body !== '') $body .= "\n";
+	$body .= $message;
+
 	$id = wp_insert_post(array(
 		'post_type'    => 'tsa_msg',
 		'post_status'  => 'private',
 		'post_title'   => $name . ' <' . $email . '>',
-		'post_content' => $message,
+		'post_content' => $body,
 	), true);
-	return is_wp_error($id) ? 0 : $id;
+
+	if (is_wp_error($id) || !$id) return 0;
+
+	update_post_meta($id, '_tsa_name', $name);
+	update_post_meta($id, '_tsa_email', $email);
+	if ($organisation !== '') update_post_meta($id, '_tsa_organisation', $organisation);
+	if ($about !== '') update_post_meta($id, '_tsa_about', $about);
+
+	return $id;
 }
 
 /**
@@ -95,6 +116,11 @@ function tsa_contact_handle($data) {
 		return array('ok' => false, 'message' => __('That message is too long.', 'tradeskillapps'));
 	}
 
+	// The form also asks which organisation and what the enquiry is about.
+	// Both were being collected by the browser and then dropped here.
+	$organisation = mb_substr(sanitize_text_field($field('organisation')), 0, 200);
+	$about        = mb_substr(sanitize_text_field($field('about')), 0, 200);
+
 	if (tsa_contact_throttled()) {
 		return array(
 			'ok'      => false,
@@ -103,7 +129,7 @@ function tsa_contact_handle($data) {
 		);
 	}
 
-	tsa_store_enquiry($name, $email, $message);
+	tsa_store_enquiry($name, $email, $message, $organisation, $about);
 
 	// Two separate concerns. Newlines would let someone append headers of their
 	// own, so they go first. Then the display name is quoted, and the few
@@ -116,7 +142,14 @@ function tsa_contact_handle($data) {
 	$sent = wp_mail(
 		tsa_contact_recipient(),
 		sprintf(__('Website enquiry from %s', 'tradeskillapps'), $safe_name),
-		sprintf("%s\n\n---\n%s\n%s\n", $message, $safe_name, $safe_email),
+		sprintf(
+			"%s\n\n---\n%s\n%s\n%s%s",
+			$message,
+			$safe_name,
+			$safe_email,
+			$organisation !== '' ? sanitize_text_field($organisation) . "\n" : '',
+			$about !== '' ? sprintf(__('About: %s', 'tradeskillapps'), sanitize_text_field($about)) . "\n" : ''
+		),
 		array(
 			'Content-Type: text/plain; charset=UTF-8',
 			'Reply-To: "' . $safe_name . '" <' . $safe_email . '>',
