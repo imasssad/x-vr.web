@@ -2,7 +2,7 @@
 /**
  * "Build my home page in Elementor".
  *
- * Creates a real Page containing all seventeen sections already placed, sets
+ * Creates a real Page containing the home page's sections already placed, sets
  * it as the site's front page, and hands it to Elementor. The point is that
  * the owner opens the builder and sees their finished site - not an empty
  * canvas they have to assemble first.
@@ -324,7 +324,13 @@ add_action('admin_notices', function () {
 				   count($extra), 'tradeskillapps'),
 				count($extra)
 			)),
-			esc_html__('You can snap it back to the six sections of the home page in one click. Nothing is lost - those sections are on the inner pages and in their own admin menus.', 'tradeskillapps'),
+			esc_html(sprintf(
+				/* translators: %d is a number of sections */
+				_n('You can snap it back to the %d section of the home page in one click. Nothing is lost - those sections are on the inner pages and in their own admin menus.',
+				   'You can snap it back to the %d sections of the home page in one click. Nothing is lost - those sections are on the inner pages and in their own admin menus.',
+				   count(tsa_front_sections()), 'tradeskillapps'),
+				count(tsa_front_sections())
+			)),
 			esc_url(admin_url('themes.php?page=tsa-elementor-home')),
 			esc_html__('Fix the home page', 'tradeskillapps')
 		);
@@ -360,7 +366,7 @@ add_action('admin_post_tsa_update_home', function () {
 });
 
 /**
- * Rebuild the home page as the client's page: the six sections, in order,
+ * Rebuild the home page as the client's page: its own sections, in order,
  * and nothing else of ours. Sections that moved to the inner pages are
  * taken off THIS page only - their content lives on those pages and in
  * their own admin menus, so nothing is lost. Blocks the owner added
@@ -416,7 +422,22 @@ function tsa_elementor_home_screen() {
 			<?php esc_html_e('By default this site\'s home page is built in code: fast, but it does not appear under Pages and Elementor cannot open it.', 'tradeskillapps'); ?>
 		</p>
 		<p style="max-width:46em">
-			<?php esc_html_e('This button creates a real page containing the same seventeen sections, already arranged in order, and makes it the home page. You can then open it in Elementor and change pictures, reorder sections or add anything else, with the site in front of you.', 'tradeskillapps'); ?>
+			<?php
+			// Counted, not claimed. This sentence carried a number written
+			// into it, and went on saying 17 long after there were 8.
+			printf(
+				esc_html(
+					/* translators: %d is a number of sections */
+					_n(
+						'This button creates a real page containing the same %d section, already in place, and makes it the home page. You can then open it in Elementor and change pictures, reorder sections or add anything else, with the site in front of you.',
+						'This button creates a real page containing the same %d sections, already arranged in order, and makes it the home page. You can then open it in Elementor and change pictures, reorder sections or add anything else, with the site in front of you.',
+						count(tsa_front_sections()),
+						'tradeskillapps'
+					)
+				),
+				count(tsa_front_sections())
+			);
+			?>
 		</p>
 
 		<?php if (isset($_GET['added'])) : ?>
@@ -460,7 +481,14 @@ function tsa_elementor_home_screen() {
 					<input type="hidden" name="action" value="tsa_reset_home" />
 					<?php wp_nonce_field('tsa_reset_home', 'tsa_reset_home_nonce'); ?>
 					<p><button type="submit" class="button button-primary">
-						<?php esc_html_e('Rebuild the home page to the six sections', 'tradeskillapps'); ?>
+						<?php printf(
+							esc_html(
+								/* translators: %d is a number of sections */
+								_n('Rebuild the home page to its %d section', 'Rebuild the home page to its %d sections',
+								   count(tsa_front_sections()), 'tradeskillapps')
+							),
+							count(tsa_front_sections())
+						); ?>
 					</button>
 					<span class="description"><?php esc_html_e('Those sections come off this page only. Their content stays on the inner pages and in their admin menus, and any block you added yourself is kept.', 'tradeskillapps'); ?></span></p>
 				</form>
@@ -503,7 +531,15 @@ function tsa_elementor_home_screen() {
 			<hr>
 			<h2><?php esc_html_e('Start it again', 'tradeskillapps'); ?></h2>
 			<p style="max-width:46em">
-				<?php esc_html_e('Rebuilding replaces that page\'s layout with the seventeen sections again, in their original order. Anything you changed on it in Elementor is lost; your text, pictures, trades and videos are not affected.', 'tradeskillapps'); ?>
+				<?php
+				printf(
+					esc_html(
+						/* translators: %d is a number of sections */
+						__('Rebuilding replaces that page\'s layout with the %d sections again, in their original order. Anything you changed on it in Elementor is lost; your text, pictures, trades and films are not affected.', 'tradeskillapps')
+					),
+					count(tsa_front_sections())
+				);
+				?>
 			</p>
 		<?php endif; ?>
 
