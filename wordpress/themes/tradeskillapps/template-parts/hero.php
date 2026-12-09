@@ -34,17 +34,24 @@ $em    = tsa_text('hero.headlineEm');
 			      // than the film sitting in the page. Without <dialog> or
 			      // without script this is still a working link to the film,
 			      // so the film is never unreachable. ?>
-			<a class="button discover" href="<?php echo esc_url($film); ?>" data-tsa-discover
+			<a class="button discover" href="<?php echo esc_url($film); ?>"
+			   data-tsa-discover
+			   data-tsa-film="<?php echo esc_url($film); ?>"
+			   data-tsa-film-poster="<?php echo esc_url($post); ?>"
+			   data-tsa-film-title="<?php echo esc_attr($cap); ?>"
 			   aria-haspopup="dialog"><?php echo esc_html($label !== '' ? $label : __('Discover', 'tradeskillapps')); ?></a>
 
-			<dialog id="tsa-filmbox" class="filmbox"
-				<?php if ($cap !== '') : ?>aria-labelledby="weld-video-title<?php echo esc_attr($uid); ?>"<?php endif; ?>>
+			<?php // One player for the whole page: the Discover button and
+			      // every card in the films section open this same popup,
+			      // swapping in their own film. ?>
+			<dialog id="tsa-filmbox" class="filmbox" aria-labelledby="tsa-filmbox-title">
 				<div class="filmbox__panel">
-					<?php if ($cap !== '') : ?>
-						<p class="filmbox__title" id="weld-video-title<?php echo esc_attr($uid); ?>"><?php echo esc_html($cap); ?></p>
-					<?php endif; ?>
-					<video controls playsinline preload="metadata" width="512" height="910"
-						poster="<?php echo esc_url($post); ?>" src="<?php echo esc_url($film); ?>">
+					<p class="filmbox__title" id="tsa-filmbox-title"><?php echo esc_html($cap); ?></p>
+					<?php // No src and no poster until a film is chosen. With one
+					      // set, the browser fetches part of it on every page
+					      // load - 12MB of weld film nobody asked for, and more
+					      // with each film added. ?>
+					<video controls playsinline preload="none" width="512" height="910">
 						<?php esc_html_e('Your browser does not support embedded video.', 'tradeskillapps'); ?>
 					</video>
 					<button type="button" class="filmbox__close" data-tsa-close

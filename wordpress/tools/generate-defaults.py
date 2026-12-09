@@ -364,6 +364,24 @@ def main():
     data["licensing"]["site"]["cta"]["href"] = "#request"
     data["partners"]["cta"]["href"] = "#request"
 
+    # The films section. The weld film ships with the theme; anything
+    # else is uploaded under Media and pasted into a Film entry, so the
+    # theme stays small and a film can be changed without a new theme.
+    data["videos"] = {
+        "eyebrow": "See it in action",
+        "headline": "Watch the work.",
+        "lede": "",
+        "items": [
+            {
+                "id": "xvr-weld",
+                "title": "Watch XVR Weld in action",
+                "blurb": "Students welding together in instructor-led multiplayer VR.",
+                "file": "/assets/video/xvr-weld.mp4",
+                "poster": "/assets/video/xvr-weld-poster.webp",
+            },
+        ],
+    }
+
     # For whoever runs the marketing. IDs only - the theme validates each
     # against the shape Google issues and ignores anything else, so the
     # box cannot be used to put script on the site.
@@ -380,7 +398,7 @@ def main():
 
     # Only what the page uses.
     KEEP = ("site", "nav", "navCta", "hero", "multiplayer", "knowledge",
-            "tradesSection", "trades", "licensing", "partners", "request",
+            "tradesSection", "trades", "videos", "licensing", "partners", "request",
             "marketing", "footer")
     data = {k: v for k, v in data.items() if k in KEEP}
 

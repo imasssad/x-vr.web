@@ -96,3 +96,35 @@ Two things this does not do, deliberately:
 - **No tags are loaded while the site is hidden from search** — the
   setting in section 1 does not block them, so if testing traffic should
   stay out of the reporting, add the IDs at launch rather than now.
+
+
+## 6. Adding films
+
+Films are posts, under **Films** in the admin menu. Each one needs a
+title, the address of the film, and the address of a still image. Both
+addresses come from **Media**.
+
+To add one:
+
+1. **Media → Add New**, upload the film and its still image.
+2. Click each, and copy the **File URL** shown on the right.
+3. **Films → Add New**: title it, paste the two addresses into *Film
+   address* and *Still image address*, add a line of description, and
+   publish.
+
+It appears in the "Watch the work" section straight away, and the cards
+reorder by the **Order** field if you want a particular sequence.
+
+Films are **not** kept in the theme. Only the weld film ships with it;
+everything else lives in the Media Library, which is why the theme is
+13 MB rather than 30 MB and why a film can be swapped without a new
+theme.
+
+**Size them before uploading.** The reel supplied as a 316 MB 4K file
+was re-encoded to 19 MB at 720×1280 — the same 76 seconds, and about
+right for the web. A 4K master on a web page is unwatchable on a phone
+and will exhaust a monthly bandwidth allowance quickly. Anything much
+over about 25 MB is worth re-encoding first.
+
+Nothing is downloaded until a visitor presses play: the cards are still
+images, and all of them share one player.

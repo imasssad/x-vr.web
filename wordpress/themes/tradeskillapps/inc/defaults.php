@@ -125,6 +125,20 @@ work ahead',
 				),
 			),
 		),
+		'videos' => array(
+			'eyebrow' => 'See it in action',
+			'headline' => 'Watch the work.',
+			'lede' => '',
+			'items' => array(
+				array(
+					'id' => 'xvr-weld',
+					'title' => 'Watch XVR Weld in action',
+					'blurb' => 'Students welding together in instructor-led multiplayer VR.',
+					'file' => '/assets/video/xvr-weld.mp4',
+					'poster' => '/assets/video/xvr-weld-poster.webp',
+				),
+			),
+		),
 		'navCta' => array(
 			'label' => 'For partners',
 			'href' => '#partners',

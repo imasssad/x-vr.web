@@ -28,6 +28,15 @@ function tsa_register_post_types() {
 
 	// Enquiries. Stored so a request is never lost to a mail server
 	// having a bad day; not public, not searchable, read in wp-admin.
+	// Films. The weld film ships with the theme; anything else is
+	// uploaded to the Media Library and pasted in, so the theme stays
+	// small and a film can be swapped without a new theme.
+	register_post_type('tsa_video', array_merge($common, array(
+		'labels'      => tsa_labels(__('Film', 'tradeskillapps'), __('Films', 'tradeskillapps')),
+		'menu_icon'   => 'dashicons-video-alt3',
+		'menu_position' => 26,
+	)));
+
 	register_post_type('tsa_msg', array(
 		'labels'          => tsa_labels(__('Enquiry', 'tradeskillapps'), __('Enquiries', 'tradeskillapps')),
 		'public'          => false,
@@ -73,6 +82,13 @@ function tsa_meta_fields($type) {
 			'icon'   => array(__('Icon', 'tradeskillapps'), 'icon', __('Drawn to match the set - pick the closest.', 'tradeskillapps')),
 		);
 	}
+	if ($type === 'tsa_video') {
+		return array(
+			'blurb'  => array(__('One line about it', 'tradeskillapps'), 'textarea', __('Shown under the title on the card.', 'tradeskillapps')),
+			'file'   => array(__('Film address', 'tradeskillapps'), 'text', __('Upload the film under Media, then paste its address here. A film with no address is not shown.', 'tradeskillapps')),
+			'poster' => array(__('Still image address', 'tradeskillapps'), 'text', __('Shown on the card before the film plays. Upload it under Media and paste its address.', 'tradeskillapps')),
+		);
+	}
 	return array();
 }
 
@@ -89,7 +105,7 @@ function tsa_icon_choices() {
 }
 
 function tsa_add_meta_boxes() {
-	foreach (array('tsa_trade') as $type) {
+	foreach (array('tsa_trade', 'tsa_video') as $type) {
 		add_meta_box('tsa_fields', __('Details', 'tradeskillapps'), 'tsa_render_meta_box', $type, 'normal', 'high');
 	}
 }
@@ -143,6 +159,44 @@ function tsa_save_meta($post_id, $post) {
 add_action('save_post', 'tsa_save_meta', 10, 2);
 
 /** Fetch a type's entries in the owner's chosen order. */
+/**
+ * The films, in order, skipping any that has no film address yet - an
+ * entry someone has started but not finished should not leave a dead
+ * card on the page.
+ */
+function tsa_video_items() {
+	$out = array();
+
+	foreach (tsa_items('tsa_video') as $p) {
+		$file = trim((string) get_post_meta($p->ID, '_tsa_file', true));
+		if ($file === '') continue;
+
+		// A path into the theme only counts when the file is really there;
+		// anything else is an address the owner supplied, taken as given.
+		if (strpos($file, '/assets/') === 0) {
+			if (!tsa_asset_exists($file)) continue;
+			$file = tsa_asset($file);
+		}
+
+		$poster = trim((string) get_post_meta($p->ID, '_tsa_poster', true));
+		if ($poster === '' && has_post_thumbnail($p->ID)) {
+			$poster = get_the_post_thumbnail_url($p->ID, 'full');
+		}
+		if (strpos($poster, '/assets/') === 0) {
+			$poster = tsa_asset_exists($poster) ? tsa_asset($poster) : '';
+		}
+
+		$out[] = array(
+			'title'  => get_the_title($p->ID),
+			'blurb'  => (string) get_post_meta($p->ID, '_tsa_blurb', true),
+			'file'   => $file,
+			'poster' => $poster,
+		);
+	}
+
+	return $out;
+}
+
 function tsa_items($type, $limit = 50) {
 	return get_posts(array(
 		'post_type'      => $type,
@@ -190,8 +244,15 @@ function tsa_sync_shipped_content() {
 		tsa_upsert_shipped('tsa_trade', $t['slug'], $t['name'], '', $i, $meta);
 	}
 
-	/* ---- videos ---- */
-
+	/* ---- films ---- */
+	$films = isset($d['videos']['items']) ? $d['videos']['items'] : array();
+	foreach ($films as $i => $v) {
+		tsa_upsert_shipped('tsa_video', $v['id'], $v['title'], '', $i, array(
+			'_tsa_blurb'  => isset($v['blurb']) ? $v['blurb'] : '',
+			'_tsa_file'   => isset($v['file']) ? $v['file'] : '',
+			'_tsa_poster' => isset($v['poster']) ? $v['poster'] : '',
+		));
+	}
 
 	update_option('tsa_seeded', 1);
 	update_option('tsa_shipped_version', TSA_VERSION);

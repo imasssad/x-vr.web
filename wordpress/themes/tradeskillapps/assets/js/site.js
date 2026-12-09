@@ -1,10 +1,15 @@
 /**
- * The film popup.
+ * One film player for the whole page.
  *
- * The reference page plays the weld film inline. The client asked for a
- * Discover button that opens it instead, so this is the only script the
- * site has: open the dialog, play, and stop the film again on close so
- * it is not still running behind a closed box.
+ * The hero's Discover button and every card in the films section open
+ * the same <dialog>, each swapping in its own film. That way a visitor
+ * never downloads three films to look at a page, and there is one
+ * player to get right instead of four.
+ *
+ * Anything that opens it carries its film on itself:
+ *   data-tsa-film         the film's address
+ *   data-tsa-film-poster  the still shown before it plays
+ *   data-tsa-film-title   what the popup is called
  */
 (function () {
 	'use strict';
@@ -17,9 +22,10 @@
 	ready(function () {
 		var box = document.getElementById('tsa-filmbox');
 		if (!box) return;
+
 		var video = box.querySelector('video');
-		var opener = document.querySelector('[data-tsa-discover]');
-		if (!opener) return;
+		var title = box.querySelector('.filmbox__title');
+		var opener = null;
 
 		function stop() {
 			if (!video) return;
@@ -30,18 +36,56 @@
 			stop();
 			if (typeof box.close === 'function' && box.open) box.close();
 			else box.removeAttribute('open');
-			try { opener.focus(); } catch (e) {}
+			if (opener) { try { opener.focus(); } catch (e) {} }
 		}
 
-		opener.addEventListener('click', function (e) {
-			e.preventDefault();
-			// <dialog> gives us the focus trap, the backdrop and Escape for
-			// free. Where it is missing the button is still a link to the
-			// film, so the browser handles it instead.
-			if (typeof box.showModal !== 'function') return;
-			e.stopPropagation();
+		function open(trigger) {
+			if (typeof box.showModal !== 'function') return false;
+
+			var src = trigger.getAttribute('data-tsa-film');
+			if (!src) return false;
+
+			opener = trigger;
+
+			if (video) {
+				stop();
+				// Only touch the source when it is a different film, so
+				// reopening the same one does not refetch it.
+				if (video.getAttribute('src') !== src) {
+					video.setAttribute('src', src);
+					var poster = trigger.getAttribute('data-tsa-film-poster');
+					if (poster) video.setAttribute('poster', poster);
+					else video.removeAttribute('poster');
+					try { video.load(); } catch (e) {}
+				}
+			}
+
+			if (title) {
+				var name = trigger.getAttribute('data-tsa-film-title') || '';
+				title.textContent = name;
+				title.hidden = name === '';
+			}
+
 			box.showModal();
-			if (video) { try { video.play(); } catch (err) {} }
+			if (video) { try { video.play(); } catch (e) {} }
+			return true;
+		}
+
+		// One listener for the page, so cards added later still work.
+		document.addEventListener('click', function (e) {
+			var trigger = e.target.closest
+				? e.target.closest('[data-tsa-film]')
+				: null;
+			if (!trigger) return;
+
+			// Without <dialog> the Discover button is still a link to the
+			// film, so let the browser handle it rather than doing nothing.
+			if (typeof box.showModal !== 'function') return;
+
+			if (open(trigger)) {
+				e.preventDefault();
+				e.stopPropagation();
+			}
 		});
 
 		box.addEventListener('close', stop);
@@ -56,27 +100,24 @@
 			if (e.target === box) close();
 		});
 	});
-})();
 
-/**
- * The request form.
- *
- * It posts normally without any of this - admin-post.php handles it and
- * redirects back with a message - so the script only smooths the edges:
- * it disables the button so a slow connection cannot send twice, and
- * says what is happening while it does.
- */
-(function () {
-	'use strict';
-	document.addEventListener('submit', function (e) {
-		var form = e.target;
-		if (!form.classList || !form.classList.contains('requestform')) return;
-		var btn = form.querySelector('button[type=submit]');
-		if (!btn || btn.disabled) return;
-		var sending = btn.getAttribute('data-sending');
-		// let the browser's own required-field checks run first
-		if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
-		btn.disabled = true;
-		if (sending) btn.textContent = sending;
+	/**
+	 * The request form.
+	 *
+	 * It posts normally without any of this - admin-post.php handles it
+	 * and redirects back with a message - so the script only disables the
+	 * button so a slow connection cannot send twice.
+	 */
+	ready(function () {
+		document.addEventListener('submit', function (e) {
+			var form = e.target;
+			if (!form.classList || !form.classList.contains('requestform')) return;
+			var btn = form.querySelector('button[type=submit]');
+			if (!btn || btn.disabled) return;
+			if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
+			var sending = btn.getAttribute('data-sending');
+			btn.disabled = true;
+			if (sending) btn.textContent = sending;
+		});
 	});
 })();

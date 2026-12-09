@@ -3,7 +3,7 @@ Theme Name: XVR Trade Skills
 Theme URI: https://tradeskillapps.com
 Author: XVR Trade Skills
 Description: The XVR Skilled Trades page as a WordPress theme. Section for section, word for word, the same as xvr-skilled-trades.shermanmcleod.chatgpt.site - the stylesheet below is that site's own, unchanged. Every heading, paragraph, picture and film is editable from Appearance > Customize, and the four trades are editable as posts.
-Version: 3.4.1
+Version: 3.5.0
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -223,3 +223,44 @@ img,video{max-width:100%}
 @media(min-width:701px){
   .requestform__send .button{width:auto;justify-self:start}
 }
+
+/* ---- the films -------------------------------------------------------
+   Cards that open the shared popup rather than three players sitting in
+   the page. Built from the reference page's own vocabulary. */
+
+.films{padding-block:clamp(3.5rem,8vw,7rem)}
+.films__lede{font-size:1.07rem;max-width:46rem}
+/* The films are shot portrait, so a card must never stretch to the width
+   of the page - one film on its own would otherwise be a poster two and
+   a half thousand pixels tall. Tracks are capped, and the row fills from
+   the left, so one film, three or six all look deliberate. */
+.film-grid{
+  display:grid;gap:clamp(1rem,2.4vw,1.6rem);margin-top:clamp(1.5rem,3vw,2.5rem);
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),260px));
+  justify-content:start;
+}
+.film{
+  display:flex;flex-direction:column;overflow:hidden;
+  background:white;border-radius:.35rem;border-top:4px solid #d7872c;
+}
+.film__open{
+  position:relative;display:block;width:100%;padding:0;
+  border:0;background:#0c1721;cursor:pointer;line-height:0;
+}
+.film__open img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
+.film__play{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:grid;place-items:center;
+  width:3.1rem;height:3.1rem;border-radius:50%;
+  background:var(--amber);color:#19242a;
+  font-size:1.1rem;line-height:1;padding-left:.18em;
+}
+.film__open:hover .film__play{background:#ffd694}
+.film__open:focus-visible{outline:3px solid #d17417;outline-offset:3px}
+.film__body{padding:1rem 1.1rem 1.2rem}
+.film__body h3{font-size:1.07rem;margin:0 0 .3rem}
+.film__body p{margin:0;color:var(--muted);font-size:.95rem}
+
+/* the popup sizes itself to whichever film is in it */
+.filmbox video{aspect-ratio:auto;max-height:78vh;width:auto;max-width:100%;margin-inline:auto}
+.filmbox__title[hidden]{display:none}

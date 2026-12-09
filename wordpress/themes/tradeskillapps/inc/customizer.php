@@ -31,6 +31,7 @@ function tsa_customizer_sections() {
 		'tradesSection' => __('Explore the trades', 'tradeskillapps'),
 		'licensing'     => __('Annual licensing', 'tradeskillapps'),
 		'partners'      => __('For partners', 'tradeskillapps'),
+		'videos'        => __('Films', 'tradeskillapps'),
 		'request'       => __('Request form', 'tradeskillapps'),
 		'marketing'     => __('Marketing and tracking', 'tradeskillapps'),
 		'footer'        => __('Footer', 'tradeskillapps'),
