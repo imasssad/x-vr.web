@@ -167,6 +167,33 @@ add_action('save_post', 'tsa_save_meta', 10, 2);
 function tsa_video_items() {
 	$out = array();
 
+	// A list typed into the Elementor widget wins for that placement,
+	// exactly as the trades do. Without this the widget collected films
+	// and the section ignored them, so the section looked uneditable.
+	$o = &tsa_overrides();
+	if (isset($o['videos.items']) && is_array($o['videos.items'])) {
+		foreach ($o['videos.items'] as $row) {
+			if (!is_array($row)) continue;
+			$file = isset($row['file']) ? trim((string) $row['file']) : '';
+			if ($file === '') continue;
+			if (strpos($file, '/assets/') === 0) {
+				if (!tsa_asset_exists($file)) continue;
+				$file = tsa_asset($file);
+			}
+			$poster = isset($row['poster']) ? trim((string) $row['poster']) : '';
+			if (strpos($poster, '/assets/') === 0) {
+				$poster = tsa_asset_exists($poster) ? tsa_asset($poster) : '';
+			}
+			$out[] = array(
+				'title'  => isset($row['title']) ? (string) $row['title'] : '',
+				'blurb'  => isset($row['blurb']) ? (string) $row['blurb'] : '',
+				'file'   => $file,
+				'poster' => $poster,
+			);
+		}
+		if ($out) return $out;
+	}
+
 	foreach (tsa_items('tsa_video') as $p) {
 		$file = trim((string) get_post_meta($p->ID, '_tsa_file', true));
 		if ($file === '') continue;

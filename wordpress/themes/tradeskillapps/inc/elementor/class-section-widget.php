@@ -224,18 +224,11 @@ class TSA_Section_Widget extends \Elementor\Widget_Base {
 			'type'  => \Elementor\Controls_Manager::TEXTAREA,
 			'rows'  => 3,
 		));
-		$row->add_control('embed', array(
-			'label'       => __('YouTube link', 'tradeskillapps'),
-			'type'        => \Elementor\Controls_Manager::TEXT,
-			'label_block' => true,
-			'placeholder' => 'https://www.youtube.com/watch?v=...',
-			'description' => __('Paste the whole address from the browser - a watch, youtu.be or Shorts link all work.', 'tradeskillapps'),
-		));
 		$row->add_control('file', array(
-			'label'       => __('...or a video file', 'tradeskillapps'),
+			'label'       => __('Film', 'tradeskillapps'),
 			'type'        => \Elementor\Controls_Manager::MEDIA,
 			'media_types' => array('video'),
-			'description' => __('Only if the film is uploaded to this site rather than YouTube.', 'tradeskillapps'),
+			'description' => __('Upload it under Media, or pick one already there.', 'tradeskillapps'),
 		));
 		$row->add_control('poster', array(
 			'label' => __('Still image', 'tradeskillapps'),
@@ -470,7 +463,6 @@ class TSA_Section_Widget extends \Elementor\Widget_Base {
 				$films[] = array(
 					'title'  => isset($row['title']) ? $row['title'] : '',
 					'blurb'  => isset($row['blurb']) ? $row['blurb'] : '',
-					'embed'  => isset($row['embed']) ? $row['embed'] : '',
 					'file'   => isset($row['file']['url']) ? $row['file']['url'] : '',
 					'poster' => isset($row['poster']['url']) ? $row['poster']['url'] : '',
 				);
